@@ -66,20 +66,39 @@ class SyncOrchestrator:
         Check if another sync is running
 
         Returns:
-            True if lock file exists (another sync running)
+            True if lock file exists and is fresh (another sync running)
         """
         lock_path = Path(self.LOCK_FILE)
         if lock_path.exists():
             try:
                 with open(lock_path, 'r') as f:
                     lock_data = json.load(f)
+
+                # Check if lock is stale (older than 1 hour)
+                from dateutil import parser
+                lock_time = parser.parse(lock_data.get('timestamp'))
+                age_seconds = (datetime.now() - lock_time.replace(tzinfo=None)).total_seconds()
+
+                if age_seconds > 3600:  # 1 hour
+                    logger.warning(
+                        f"Removing stale lock file (age: {age_seconds/60:.0f} minutes, "
+                        f"PID: {lock_data.get('pid')})"
+                    )
+                    lock_path.unlink()
+                    return False
+
                 logger.warning(
                     f"Another sync is running (PID: {lock_data.get('pid')}, "
                     f"started: {lock_data.get('timestamp')})"
                 )
                 return True
-            except Exception:
-                # Lock file corrupted, treat as no lock
+            except Exception as e:
+                # Lock file corrupted, remove it
+                logger.warning(f"Corrupted lock file, removing: {e}")
+                try:
+                    lock_path.unlink()
+                except Exception:
+                    pass
                 return False
         return False
 
