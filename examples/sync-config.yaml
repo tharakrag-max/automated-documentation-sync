@@ -1,0 +1,55 @@
+# Example configuration for doc-sync
+# Copy this file and customize for your repositories
+
+source:
+  # Source repository (where documentation originates)
+  repository: "owner/source-repo"
+  branch: "main"
+
+  # Paths to sync (supports both files and directories)
+  paths:
+    - "README.md"
+    - "docs/"
+    - "CONTRIBUTING.md"
+
+targets:
+  # Target repositories (where documentation will be synced to)
+  - repository: "owner/target-repo-1"
+    branch: "main"
+
+  - repository: "owner/target-repo-2"
+    branch: "develop"
+
+  # Add more targets as needed
+  # - repository: "owner/target-repo-3"
+  #   branch: "main"
+
+sync:
+  # Merge strategy for handling conflicts
+  # Options: three_way, source_wins, manual_review
+  merge_strategy: "three_way"
+
+  # Conflict behavior
+  # Options: auto_merge, create_pr, fail
+  conflict_behavior: "create_pr"
+
+  # Whether to create pull requests
+  create_pr: true
+
+  # Labels to add to PRs
+  pr_labels:
+    - "documentation"
+    - "automated"
+
+  # Maximum file size in MB
+  max_file_size_mb: 10
+
+state:
+  # Enable sync state tracking for resume capability
+  track_sync: true
+
+  # State file location
+  state_file: ".doc-sync-state.json"
+
+# Note: GITHUB_TOKEN must be set as environment variable
+# Example: export GITHUB_TOKEN=ghp_xxxx
