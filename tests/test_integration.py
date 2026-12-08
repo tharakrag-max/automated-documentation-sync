@@ -155,17 +155,27 @@ def test_dry_run_no_changes_made(test_config_file, github_token):
 
 def test_lock_file_mechanism(test_config_file, github_token):
     """Test lock file prevents concurrent syncs"""
+    import os
+    from pathlib import Path
 
     config = ConfigManager.load(test_config_file)
-    orchestrator = SyncOrchestrator(config, dry_run=True)
+    orchestrator = SyncOrchestrator(config, dry_run=False)  # Must be False to create lock
+
+    # Clean up any existing lock first
+    lock_path = Path(orchestrator.LOCK_FILE)
+    if lock_path.exists():
+        lock_path.unlink()
 
     # Create lock file
     orchestrator.create_lock_file()
 
-    # Try to run another sync
-    orchestrator2 = SyncOrchestrator(config, dry_run=True)
+    # Verify lock file was created
+    assert lock_path.exists()
 
-    # Should detect existing lock
+    # Try to run another sync
+    orchestrator2 = SyncOrchestrator(config, dry_run=False)
+
+    # Should detect existing lock (must be fresh, within 1 hour)
     assert orchestrator2.check_lock_file() is True
 
     # Cleanup

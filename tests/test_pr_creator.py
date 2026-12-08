@@ -66,7 +66,7 @@ def test_generate_pr_description(mock_github_client, sample_changes, sample_sync
     assert "README.md" in description
     assert "docs/old.md" in description
     assert "abc123" in description
-    assert "Files Synced: 4" in description
+    assert "**Files Synced**: 4" in description
 
 
 def test_generate_pr_description_no_commit(mock_github_client, sample_changes, sample_sync_result):
